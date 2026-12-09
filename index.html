@@ -29,7 +29,7 @@
   }
   button{font:inherit;cursor:pointer;min-height:44px}
   a{color:var(--blue-deep)}
-  .wrap{max-width:1120px;margin:0 auto;padding:20px 18px 190px;position:relative;z-index:2}
+  .wrap{max-width:1120px;margin:0 auto;padding:52px 18px 190px;position:relative;z-index:2}
 
   /* ---------- top bar ---------- */
   .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2px 18px}
@@ -121,8 +121,13 @@
   @keyframes drift{0%{transform:translate(0,0)}50%{transform:translate(-25%,-7px)}100%{transform:translate(-50%,0)}}
   .fish{position:fixed;z-index:1;pointer-events:none;color:rgba(14,165,233,.45);animation:swim linear infinite}
   @keyframes swim{from{transform:translateX(-12vw) translateY(0)}50%{transform:translateX(50vw) translateY(-16px)}to{transform:translateX(112vw) translateY(0)}}
+  .duck-lane{position:fixed;top:2px;left:0;right:0;height:44px;overflow:hidden;pointer-events:none;z-index:5}
+  .duck{position:absolute;top:2px;left:0;width:44px;animation:duck-swim 20s linear -4s infinite;filter:drop-shadow(0 3px 4px rgba(2,132,199,.25))}
+  .duck svg{display:block;width:100%;height:auto;animation:duck-bob 1.1s ease-in-out infinite alternate}
+  @keyframes duck-swim{from{transform:translateX(-64px)}to{transform:translateX(calc(100vw + 12px))}}
+  @keyframes duck-bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(4px) rotate(3deg)}}
   @media (prefers-reduced-motion: reduce){
-    .wave,.bubble,.fish,.live-dot,.skeleton{animation:none}
+    .wave,.bubble,.fish,.duck,.duck svg,.live-dot,.skeleton{animation:none}
     html{scroll-behavior:auto}
   }
   .toast{
@@ -139,6 +144,8 @@
 <div class="bubbles" id="bubbles" aria-hidden="true"></div>
 <svg class="fish" style="bottom:120px;left:0;width:54px;animation-duration:46s" viewBox="0 0 64 32" fill="currentColor" aria-hidden="true"><path d="M4 16c8-9 18-13 28-13 9 0 16 5 20 13-4 8-11 13-20 13C22 29 12 25 4 16zm48 0l10-9v18L52 16z"/><circle cx="16" cy="14" r="2.4" fill="#e0f2fe"/></svg>
 <svg class="fish" style="bottom:74px;left:0;width:36px;animation-duration:34s;animation-delay:-14s" viewBox="0 0 64 32" fill="currentColor" aria-hidden="true"><path d="M4 16c8-9 18-13 28-13 9 0 16 5 20 13-4 8-11 13-20 13C22 29 12 25 4 16zm48 0l10-9v18L52 16z"/><circle cx="16" cy="14" r="2.4" fill="#e0f2fe"/></svg>
+
+<div class="duck-lane" aria-hidden="true"><div class="duck"><svg viewBox="0 0 64 44"><path d="M8 30c2-9 10-15 20-15 4 0 7 1 10 3l6-8c1-2 4-3 6-2 3 1 4 4 3 7l-2 5c3 2 5 5 5 9 0 7-8 11-19 11H24C14 40 6 37 8 30z" fill="#fde047"/><path d="M50 12l10 2-9 5c-2-2-2-5-1-7z" fill="#fb923c"/><circle cx="46" cy="13" r="2.2" fill="#0c4a6e"/><path d="M18 29c5-6 13-7 19-3-3 6-11 8-17 5-2-1-3-1-2-2z" fill="#facc15"/><path d="M4 40c4-3 8-3 12 0s8 3 12 0 8-3 12 0 8 3 12 0" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg></div></div>
 
 <div class="wrap">
   <header class="topbar">
@@ -196,7 +203,7 @@
   <section aria-labelledby="arusTitle">
     <div class="sec-head">
       <h2 id="arusTitle">Arus quote lainnya</h2>
-      <p>Ditarik sekaligus dari DummyJSON, klik salah satu untuk menampilkannya di kartu utama.</p>
+      <p>Ditarik sekaligus dari API quote, klik salah satu untuk menampilkannya di kartu utama.</p>
       <div class="spacer"></div>
       <button class="btn" id="shuffleBtn" type="button">Acak Lagi</button>
     </div>
@@ -224,7 +231,7 @@
     <div class="source-list">
       <div class="source-chip">
         <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-        <span><b>DummyJSON Quotes API</b><span>Ratusan quote tokoh terkenal, ditarik acak setiap kali.</span></span>
+        <span><b>Quote tokoh terkenal</b><span>Ditarik acak setiap kali halaman dibuka.</span></span>
       </div>
       <div class="source-chip">
         <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg></span>
@@ -278,7 +285,7 @@
     author: "Jacques Cousteau", source: "Quote pembuka", kind: "quote"
   };
   var history = [];
-  var turn = 0;               // bergantian sumber: genap DummyJSON, ganjil Advice Slip
+  var turn = 0;               // bergantian sumber: genap quote tokoh, ganjil Advice Slip
   var busy = false;
   var autoTimer = null, countdownTimer = null, countdown = 20;
   var translated = true;
@@ -417,9 +424,9 @@
     });
   }
 
-  function fromDummyJSON(){
+  function fromQuoteApi(){
     return fetchJSON("https://dummyjson.com/quotes/random").then(function(d){
-      return { text: d.quote, author: d.author, source: "DummyJSON", kind: "quote" };
+      return { text: d.quote, author: d.author, source: "Quote API", kind: "quote" };
     });
   }
   function fromAdviceSlip(){
@@ -436,8 +443,8 @@
     newIcon.classList.add("spin");
     quoteText.classList.add("loading");
     liveLabel.textContent = "Menarik quote dari API…";
-    var primary = (turn % 2 === 0) ? fromDummyJSON : fromAdviceSlip;
-    var backup  = (turn % 2 === 0) ? fromAdviceSlip : fromDummyJSON;
+    var primary = (turn % 2 === 0) ? fromQuoteApi : fromAdviceSlip;
+    var backup  = (turn % 2 === 0) ? fromAdviceSlip : fromQuoteApi;
     turn++;
     return primary().catch(backup).then(function(q){
       render(q);
@@ -467,7 +474,7 @@
       if (!picked.length) throw new Error("kosong");
       var translateChain = Promise.resolve();
       picked.forEach(function(item){
-        var quoteObj = { text: item.quote, author: item.author, source: "DummyJSON", kind: "quote" };
+        var quoteObj = { text: item.quote, author: item.author, source: "Quote API", kind: "quote" };
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "mini";
@@ -498,7 +505,7 @@
         });
       });
     }).catch(function(){
-      grid.innerHTML = '<div class="empty">Daftar quote belum bisa ditarik dari DummyJSON. <button class="btn" type="button" id="gridRetry" style="margin-left:8px">Coba Lagi</button></div>';
+      grid.innerHTML = '<div class="empty">Daftar quote belum bisa ditarik dari API quote. <button class="btn" type="button" id="gridRetry" style="margin-left:8px">Coba Lagi</button></div>';
       var retry = document.getElementById("gridRetry");
       if (retry) retry.addEventListener("click", loadGrid);
     });
