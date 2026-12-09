@@ -174,7 +174,7 @@
         <p id="quoteText">Laut, sekali ia memikatmu, akan menahanmu dalam jaring keajaibannya selamanya.</p>
         <div class="author">
           <span class="avatar" id="authorAvatar">J</span>
-          <span><b id="authorName">Jacques Cousteau</b><small id="authorSub">Penjelajah laut</small></span>
+          <span><b id="authorName">Jacques Cousteau</b><small id="authorSub"></small></span>
         </div>
         <p class="translate-note" id="translateNote"></p>
       </blockquote>
@@ -361,11 +361,11 @@
     var seq = ++renderSeq;
     current = q;
     authorName.textContent = q.author;
-    authorSub.textContent = q.kind === "advice" ? "Nasihat dari Advice Slip" : "via " + q.source;
+    authorSub.textContent = "";
     authorAvatar.textContent = (q.author || "?").trim().charAt(0).toUpperCase();
     quoteTag.textContent = q.kind === "advice" ? "Nasihat" : "Quote";
-    fetchedAt.textContent = "Ditarik dari " + q.source + " • " + nowTime();
-    liveLabel.textContent = "Terhubung ke API • " + q.source;
+    fetchedAt.textContent = "";
+    liveLabel.textContent = "Terhubung ke API";
     liveDot.style.background = "#22c55e";
     var cached = q.translatedText || translateCache[q.text];
     if (cached) {
