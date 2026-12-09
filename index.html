@@ -3,35 +3,27 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
-<title>Quotes Laut — Quote Otomatis dari API</title>
+<title>Quotes Laut: Quote Otomatis dari API</title>
 <meta name="description" content="Quote dan nasihat yang ditarik otomatis dari API publik, dibungkus tema biru laut." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#e8f6fd; --bg2:#cdeffb; --ink:#07304d; --muted:#3d6b87;
-    --card:rgba(255,255,255,.92); --card-solid:#ffffff; --line:#bfe3f5;
-    --blue:#0284c7; --blue-deep:#075985; --blue-soft:#e0f2fe; --foam:#ffffff;
-    --shadow:0 24px 60px rgba(2,90,140,.18);
-    --wave1:rgba(56,189,248,.35); --wave2:rgba(2,132,199,.45); --wave3:rgba(7,89,133,.75);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#041e33; --bg2:#06304f; --ink:#eaf7ff; --muted:#a8d4ee;
-      --card:rgba(6,48,79,.88); --card-solid:#073453; --line:#14517c;
-      --blue:#38bdf8; --blue-deep:#7dd3fc; --blue-soft:#0a3d63; --foam:#eaf7ff;
-      --shadow:0 24px 60px rgba(0,0,0,.45);
-      --wave1:rgba(56,189,248,.22); --wave2:rgba(2,132,199,.35); --wave3:rgba(3,40,66,.9);
-    }
+    color-scheme:light;
+    --bg:#ffffff; --bg2:#e0f2fe; --ink:#0c4a6e; --muted:#0369a1;
+    --card:rgba(255,255,255,.94); --card-solid:#ffffff; --line:#bae6fd;
+    --blue:#0ea5e9; --blue-deep:#0284c7; --blue-soft:#e0f2fe; --foam:#ffffff;
+    --shadow:0 24px 60px rgba(14,165,233,.20);
+    --wave1:rgba(125,211,252,.45); --wave2:rgba(56,189,248,.55); --wave3:rgba(14,165,233,.80);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; color:var(--ink);
-    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,var(--bg) 100%);
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,#bae6fd 100%);
     min-height:100vh; overflow-x:hidden;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
@@ -42,7 +34,7 @@
   /* ---------- top bar ---------- */
   .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2px 18px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
-  .brand .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#38bdf8,#0369a1);display:grid;place-items:center;flex:none;box-shadow:0 8px 20px rgba(2,132,199,.35)}
+  .brand .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#7dd3fc,#0ea5e9);display:grid;place-items:center;flex:none;box-shadow:0 8px 20px rgba(2,132,199,.35)}
   .brand small{display:block;font-weight:600;color:var(--muted);font-size:.72rem}
   .topbar .spacer{flex:1}
   .live-badge{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.8rem;font-weight:700;color:var(--blue-deep)}
@@ -52,10 +44,12 @@
   /* ---------- hero / main quote ---------- */
   .hero{display:grid;grid-template-columns:1fr;gap:22px}
   @media(min-width:900px){.hero{grid-template-columns:340px 1fr;align-items:stretch}}
+  .intro{display:flex;flex-direction:column;justify-content:center}
   .intro h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.05;margin:8px 0 12px;letter-spacing:-.02em}
   .intro h1 .sea{color:var(--blue)}
-  .intro p{color:var(--muted);line-height:1.65;margin:0 0 18px;font-size:.98rem}
-  .source-list{display:grid;gap:10px}
+  .intro p{color:var(--muted);line-height:1.65;margin:0;font-size:.98rem}
+  .source-list{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:760px){.source-list{grid-template-columns:1fr 1fr 1fr}}
   .source-chip{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
   .source-chip b{display:block;font-size:.9rem}
   .source-chip span{color:var(--muted);font-size:.82rem;line-height:1.45}
@@ -84,7 +78,7 @@
   .btn{border:1px solid var(--line);background:var(--card-solid);color:var(--ink);border-radius:14px;padding:11px 18px;font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:8px;transition:transform .15s ease,background .15s ease}
   .btn:hover{transform:translateY(-1px)}
   .btn:active{transform:translateY(0)}
-  .btn.primary{background:linear-gradient(145deg,#0ea5e9,#0369a1);border-color:transparent;color:#fff;box-shadow:0 12px 26px rgba(2,132,199,.35)}
+  .btn.primary{background:linear-gradient(145deg,#38bdf8,#0284c7);border-color:transparent;color:#fff;box-shadow:0 12px 26px rgba(2,132,199,.35)}
   .btn[aria-pressed="true"]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-deep)}
   .btn:disabled{opacity:.55;cursor:wait;transform:none}
   .btn svg{flex:none}
@@ -103,6 +97,7 @@
   .mini{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:12px;transition:transform .15s ease,border-color .15s ease;width:100%}
   .mini:hover{transform:translateY(-3px);border-color:var(--blue)}
   .mini q{font-family:"Lora",serif;font-style:italic;font-size:1.02rem;line-height:1.55;quotes:"“" "”"}
+  .mini q.loading{opacity:.45}
   .mini .who{margin-top:auto;color:var(--blue-deep);font-weight:800;font-size:.85rem}
   .mini .hint{color:var(--muted);font-size:.75rem;font-weight:600}
   .skeleton{min-height:150px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(100deg,var(--card) 40%,var(--blue-soft) 50%,var(--card) 60%);background-size:200% 100%;animation:shimmer 1.4s infinite}
@@ -123,8 +118,8 @@
   .wave.w1{animation:drift 14s linear infinite;opacity:.9}
   .wave.w2{animation:drift 9s linear infinite reverse}
   .wave.w3{animation:drift 6s linear infinite}
-  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-  .fish{position:fixed;z-index:1;pointer-events:none;color:rgba(2,132,199,.4);animation:swim linear infinite}
+  @keyframes drift{0%{transform:translate(0,0)}50%{transform:translate(-25%,-7px)}100%{transform:translate(-50%,0)}}
+  .fish{position:fixed;z-index:1;pointer-events:none;color:rgba(14,165,233,.45);animation:swim linear infinite}
   @keyframes swim{from{transform:translateX(-12vw) translateY(0)}50%{transform:translateX(50vw) translateY(-16px)}to{transform:translateX(112vw) translateY(0)}}
   @media (prefers-reduced-motion: reduce){
     .wave,.bubble,.fish,.live-dot,.skeleton{animation:none}
@@ -132,9 +127,9 @@
   }
   .toast{
     position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    transform:translate(-50%,80px);background:#075985;color:#fff;font-weight:700;font-size:.9rem;
+    transform:translate(-50%,80px);background:#0284c7;color:#fff;font-weight:700;font-size:.9rem;
     padding:13px 20px;border-radius:14px;box-shadow:0 16px 36px rgba(3,60,95,.4);z-index:10;
-    transition:transform .3s ease;max-width:min(92vw,460px);text-align:center;
+    transition:transform .3s ease;max-width:min(92vw,460px);text-align:center;pointer-events:none;
   }
   .toast.show{transform:translate(-50%,0)}
 </style>
@@ -160,21 +155,7 @@
   <div class="hero">
     <div class="intro">
       <h1>Quote segar dari <span class="sea">kedalaman laut</span> internet.</h1>
-      <p>Setiap halaman dibuka, quote baru ditarik otomatis dari API publik — bergantian antara quote tokoh dunia dan nasihat singkat. Klik tombolnya, atau nyalakan mode auto biar quote-nya berganti sendiri seperti ombak.</p>
-      <div class="source-list">
-        <div class="source-chip">
-          <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-          <span><b>DummyJSON Quotes API</b><span>Ratusan quote tokoh terkenal, ditarik acak setiap kali.</span></span>
-        </div>
-        <div class="source-chip">
-          <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg></span>
-          <span><b>Advice Slip API</b><span>Nasihat hidup singkat yang berganti-ganti.</span></span>
-        </div>
-        <div class="source-chip">
-          <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h9M9.5 5v3c0 4-2.5 7.5-5.5 9.5M6 11c1.5 3 4.5 5.5 8 6.5"/><path d="M13 21l4.5-10L22 21M14.8 17h5.4"/></svg></span>
-          <span><b>Terjemahan otomatis</b><span>Tombol “Bahasa Indonesia” menerjemahkan quote lewat MyMemory API.</span></span>
-        </div>
-      </div>
+      <p>Setiap halaman dibuka, quote baru ditarik otomatis dari API publik, bergantian antara quote tokoh dunia dan nasihat singkat, lalu langsung diterjemahkan otomatis ke Bahasa Indonesia. Klik tombolnya, atau nyalakan mode auto biar quote-nya berganti sendiri seperti ombak.</p>
     </div>
 
     <article class="quote-card" aria-live="polite">
@@ -183,7 +164,7 @@
         <span class="fetched" id="fetchedAt"></span>
       </div>
       <blockquote>
-        <p id="quoteText">The sea, once it casts its spell, holds one in its net of wonder forever.</p>
+        <p id="quoteText">Laut, sekali ia memikatmu, akan menahanmu dalam jaring keajaibannya selamanya.</p>
         <div class="author">
           <span class="avatar" id="authorAvatar">J</span>
           <span><b id="authorName">Jacques Cousteau</b><small id="authorSub">Penjelajah laut</small></span>
@@ -199,7 +180,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12c2.5-2.4 5-2.4 7.5 0S14.5 14.4 17 12s3.5-2 5-1"/><path d="M2 18c2.5-2.4 5-2.4 7.5 0S14.5 20.4 17 18s3.5-2 5-1"/></svg>
           <span id="autoLabel">Auto tiap 20 detik</span>
         </button>
-        <button class="btn" id="translateBtn" type="button" aria-pressed="false">Bahasa Indonesia</button>
+        <button class="btn" id="translateBtn" type="button" aria-pressed="true">Lihat Bahasa Inggris</button>
         <button class="btn" id="copyBtn" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           Salin
@@ -215,7 +196,7 @@
   <section aria-labelledby="arusTitle">
     <div class="sec-head">
       <h2 id="arusTitle">Arus quote lainnya</h2>
-      <p>Ditarik sekaligus dari DummyJSON — klik salah satu untuk menampilkannya di kartu utama.</p>
+      <p>Ditarik sekaligus dari DummyJSON, klik salah satu untuk menampilkannya di kartu utama.</p>
       <div class="spacer"></div>
       <button class="btn" id="shuffleBtn" type="button">Acak Lagi</button>
     </div>
@@ -231,12 +212,33 @@
       <p>Quote yang sudah tampil di sesi ini.</p>
     </div>
     <div class="history" id="history">
-      <div class="empty">Belum ada — quote yang kamu lihat akan berkumpul di sini, klik untuk membacanya lagi.</div>
+      <div class="empty">Belum ada, quote yang kamu lihat akan berkumpul di sini, klik untuk membacanya lagi.</div>
+    </div>
+  </section>
+
+  <section aria-labelledby="sumberTitle">
+    <div class="sec-head">
+      <h2 id="sumberTitle">Sumber quote</h2>
+      <p>API publik yang dipakai halaman ini.</p>
+    </div>
+    <div class="source-list">
+      <div class="source-chip">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+        <span><b>DummyJSON Quotes API</b><span>Ratusan quote tokoh terkenal, ditarik acak setiap kali.</span></span>
+      </div>
+      <div class="source-chip">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg></span>
+        <span><b>Advice Slip API</b><span>Nasihat hidup singkat yang berganti-ganti.</span></span>
+      </div>
+      <div class="source-chip">
+        <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h9M9.5 5v3c0 4-2.5 7.5-5.5 9.5M6 11c1.5 3 4.5 5.5 8 6.5"/><path d="M13 21l4.5-10L22 21M14.8 17h5.4"/></svg></span>
+        <span><b>Terjemahan otomatis</b><span>Setiap quote otomatis diterjemahkan ke Bahasa Indonesia lewat MyMemory API.</span></span>
+      </div>
     </div>
   </section>
 
   <footer>
-    Quote ditarik langsung dari browser kamu ke API publik DummyJSON &amp; Advice Slip, jadi isinya selalu berganti tanpa perlu update manual.<br>
+    Quote ditarik langsung dari browser kamu ke API publik, jadi isinya selalu berganti tanpa perlu update manual.<br>
     Quotes Laut oleh Bintang Scholz.
   </footer>
 </div>
@@ -270,13 +272,18 @@
   var historyEl = document.getElementById("history");
   var toast = document.getElementById("toast");
 
-  var current = { text: quoteText.textContent, author: "Jacques Cousteau", source: "Quote pembuka", kind: "quote" };
+  var current = {
+    text: "The sea, once it casts its spell, holds one in its net of wonder forever.",
+    translatedText: quoteText.textContent,
+    author: "Jacques Cousteau", source: "Quote pembuka", kind: "quote"
+  };
   var history = [];
   var turn = 0;               // bergantian sumber: genap DummyJSON, ganjil Advice Slip
   var busy = false;
   var autoTimer = null, countdownTimer = null, countdown = 20;
-  var translated = false;
+  var translated = true;
   var translateCache = {};
+  var renderSeq = 0;
 
   /* gelembung */
   var bubbles = document.getElementById("bubbles");
@@ -303,15 +310,49 @@
     return new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   }
 
+  function translateToIndonesian(text){
+    if (translateCache[text]) return Promise.resolve(translateCache[text]);
+    return fetchJSON("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=en|id")
+      .then(function(d){
+        var t = d && d.responseData && d.responseData.translatedText;
+        if (!t || /MYMEMORY WARNING|INVALID|QUERY LENGTH LIMIT/i.test(t)) throw new Error("kuota");
+        translateCache[text] = t;
+        return t;
+      });
+  }
+
+  function showIndonesian(q, seq){
+    translateBtn.disabled = true;
+    translateBtn.textContent = "Menerjemahkan…";
+    var pending = q.translatedText ? Promise.resolve(q.translatedText) : translateToIndonesian(q.text);
+    return pending.then(function(idText){
+      q.translatedText = idText;
+      pushHistory(q);
+      if (seq !== renderSeq || current !== q) return;
+      quoteText.textContent = idText;
+      quoteText.classList.remove("loading");
+      translated = true;
+      translateBtn.disabled = false;
+      translateBtn.setAttribute("aria-pressed", "true");
+      translateBtn.textContent = "Lihat Bahasa Inggris";
+      translateNote.textContent = "Diterjemahkan otomatis ke Bahasa Indonesia via MyMemory API.";
+      translateNote.className = "translate-note show";
+    }).catch(function(){
+      if (seq !== renderSeq || current !== q) return;
+      quoteText.textContent = q.text;
+      quoteText.classList.remove("loading");
+      translated = false;
+      translateBtn.disabled = false;
+      translateBtn.setAttribute("aria-pressed", "false");
+      translateBtn.textContent = "Bahasa Indonesia";
+      translateNote.textContent = "Terjemahan otomatis belum berhasil, jadi teks aslinya yang ditampilkan. Klik tombol “Bahasa Indonesia” untuk mencoba lagi.";
+      translateNote.className = "translate-note show";
+    });
+  }
+
   function render(q){
+    var seq = ++renderSeq;
     current = q;
-    translated = false;
-    translateBtn.setAttribute("aria-pressed", "false");
-    translateBtn.textContent = "Bahasa Indonesia";
-    translateNote.className = "translate-note";
-    translateNote.textContent = "";
-    quoteText.textContent = q.text;
-    quoteText.classList.remove("loading");
     authorName.textContent = q.author;
     authorSub.textContent = q.kind === "advice" ? "Nasihat dari Advice Slip" : "via " + q.source;
     authorAvatar.textContent = (q.author || "?").trim().charAt(0).toUpperCase();
@@ -319,7 +360,31 @@
     fetchedAt.textContent = "Ditarik dari " + q.source + " • " + nowTime();
     liveLabel.textContent = "Terhubung ke API • " + q.source;
     liveDot.style.background = "#22c55e";
-    pushHistory(q);
+    var cached = q.translatedText || translateCache[q.text];
+    if (cached) {
+      q.translatedText = cached;
+      translated = true;
+      quoteText.textContent = cached;
+      quoteText.classList.remove("loading");
+      translateBtn.disabled = false;
+      translateBtn.setAttribute("aria-pressed", "true");
+      translateBtn.textContent = "Lihat Bahasa Inggris";
+      translateNote.textContent = "Diterjemahkan otomatis ke Bahasa Indonesia via MyMemory API.";
+      translateNote.className = "translate-note show";
+      pushHistory(q);
+    } else {
+      translated = false;
+      quoteText.textContent = "Menerjemahkan ke Bahasa Indonesia…";
+      quoteText.classList.add("loading");
+      translateNote.className = "translate-note";
+      translateNote.textContent = "";
+      pushHistory(q);
+      showIndonesian(q, seq);
+    }
+  }
+
+  function currentDisplayText(){
+    return translated ? (current.translatedText || quoteText.textContent) : current.text;
   }
 
   function pushHistory(q){
@@ -330,15 +395,16 @@
     }
     historyEl.innerHTML = "";
     if (!history.length) {
-      historyEl.innerHTML = '<div class="empty">Belum ada — quote yang kamu lihat akan berkumpul di sini.</div>';
+      historyEl.innerHTML = '<div class="empty">Belum ada, quote yang kamu lihat akan berkumpul di sini.</div>';
       return;
     }
     history.forEach(function(h){
+      var label = h.translatedText || translateCache[h.text] || h.text;
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "hist-chip";
-      btn.textContent = "“" + h.text + "” — " + h.author;
-      btn.title = h.text;
+      btn.textContent = "“" + label + "” - " + h.author;
+      btn.title = label;
       btn.addEventListener("click", function(){ render(h); window.scrollTo({ top: 0, behavior: "smooth" }); });
       historyEl.appendChild(btn);
     });
@@ -379,7 +445,7 @@
       quoteText.classList.remove("loading");
       liveLabel.textContent = "API belum bisa dihubungi";
       liveDot.style.background = "#ef4444";
-      showToast("Gagal menarik quote — cek koneksi internet, lalu coba lagi.");
+      showToast("Gagal menarik quote, cek koneksi internet, lalu coba lagi.");
     }).then(function(){
       busy = false;
       newBtn.disabled = false;
@@ -399,24 +465,37 @@
       var picked = list.slice(0, 6);
       grid.innerHTML = "";
       if (!picked.length) throw new Error("kosong");
+      var translateChain = Promise.resolve();
       picked.forEach(function(item){
+        var quoteObj = { text: item.quote, author: item.author, source: "DummyJSON", kind: "quote" };
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "mini";
         var q = document.createElement("q");
         q.textContent = item.quote;
+        q.className = "loading";
         var who = document.createElement("span");
         who.className = "who";
-        who.textContent = "— " + item.author;
+        who.textContent = "- " + item.author;
         var hint = document.createElement("span");
         hint.className = "hint";
         hint.textContent = "Klik untuk tampilkan di kartu utama";
         btn.appendChild(q); btn.appendChild(who); btn.appendChild(hint);
         btn.addEventListener("click", function(){
-          render({ text: item.quote, author: item.author, source: "DummyJSON", kind: "quote" });
+          render(quoteObj);
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
         grid.appendChild(btn);
+        // terjemahkan satu per satu biar tidak membebani API terjemahan
+        translateChain = translateChain.then(function(){
+          return translateToIndonesian(item.quote).then(function(idText){
+            quoteObj.translatedText = idText;
+            q.textContent = idText;
+            q.classList.remove("loading");
+          }).catch(function(){
+            q.classList.remove("loading");
+          });
+        });
       });
     }).catch(function(){
       grid.innerHTML = '<div class="empty">Daftar quote belum bisa ditarik dari DummyJSON. <button class="btn" type="button" id="gridRetry" style="margin-left:8px">Coba Lagi</button></div>';
@@ -445,51 +524,31 @@
   }
   autoBtn.addEventListener("click", function(){
     if (autoTimer) { stopAuto(); showToast("Mode auto dimatikan."); }
-    else { startAuto(); showToast("Mode auto aktif — quote berganti tiap 20 detik."); }
+    else { startAuto(); showToast("Mode auto aktif, quote berganti tiap 20 detik."); }
   });
 
   newBtn.addEventListener("click", loadQuote);
   document.getElementById("shuffleBtn").addEventListener("click", loadGrid);
 
-  /* terjemahan */
+  /* tombol bahasa: quote otomatis Bahasa Indonesia, tombol ini untuk melihat teks aslinya */
   translateBtn.addEventListener("click", function(){
     if (translated) {
       quoteText.textContent = current.text;
+      quoteText.classList.remove("loading");
       translated = false;
       translateBtn.setAttribute("aria-pressed", "false");
       translateBtn.textContent = "Bahasa Indonesia";
-      translateNote.className = "translate-note";
+      translateNote.textContent = "Menampilkan teks asli Bahasa Inggris.";
+      translateNote.className = "translate-note show";
       return;
     }
-    var original = current.text;
-    function apply(idText){
-      quoteText.textContent = idText;
-      translated = true;
-      translateBtn.setAttribute("aria-pressed", "true");
-      translateBtn.textContent = "Lihat Bahasa Inggris";
-      translateNote.textContent = "Terjemahan otomatis via MyMemory API. Teks asli: “" + original + "”";
-      translateNote.className = "translate-note show";
-    }
-    if (translateCache[original]) { apply(translateCache[original]); return; }
-    translateBtn.disabled = true;
-    translateBtn.textContent = "Menerjemahkan…";
-    fetchJSON("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(original) + "&langpair=en|id")
-      .then(function(d){
-        var t = d && d.responseData && d.responseData.translatedText;
-        if (!t || /MYMEMORY WARNING|INVALID|QUERY LENGTH LIMIT/i.test(t)) throw new Error("kuota");
-        translateCache[original] = t;
-        apply(t);
-      })
-      .catch(function(){ showToast("Terjemahan gagal ditarik — coba lagi sebentar lagi."); })
-      .then(function(){
-        translateBtn.disabled = false;
-        if (!translated) translateBtn.textContent = "Bahasa Indonesia";
-      });
+    quoteText.classList.add("loading");
+    showIndonesian(current, renderSeq);
   });
 
   /* salin */
   document.getElementById("copyBtn").addEventListener("click", function(){
-    var text = "“" + quoteText.textContent + "” — " + current.author;
+    var text = "“" + currentDisplayText() + "” - " + current.author;
     function done(){ showToast("Quote tersalin. Tempel di mana saja."); }
     function fallback(){
       var ta = document.createElement("textarea");
@@ -510,7 +569,7 @@
     canvas.width = S; canvas.height = S;
     var ctx = canvas.getContext("2d");
     var grad = ctx.createLinearGradient(0, 0, 0, S);
-    grad.addColorStop(0, "#e0f2fe"); grad.addColorStop(.55, "#7dd3fc"); grad.addColorStop(1, "#0369a1");
+    grad.addColorStop(0, "#e0f2fe"); grad.addColorStop(.55, "#7dd3fc"); grad.addColorStop(1, "#0ea5e9");
     ctx.fillStyle = grad; ctx.fillRect(0, 0, S, S);
     // gelembung
     ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 3;
@@ -526,8 +585,8 @@
       for (var x = 0; x <= S; x += 10) ctx.lineTo(x, y + Math.sin(x / 130) * amp);
       ctx.lineTo(S, S); ctx.closePath(); ctx.fill();
     }
-    wave(S - 190, 34, "rgba(2,132,199,.45)");
-    wave(S - 130, 28, "rgba(7,89,133,.75)");
+    wave(S - 190, 34, "rgba(56,189,248,.55)");
+    wave(S - 130, 28, "rgba(14,165,233,.80)");
     // kartu putih
     var pad = 90, cardY = 190, cardH = 560;
     ctx.fillStyle = "rgba(255,255,255,.95)";
@@ -536,9 +595,9 @@
     else ctx.rect(pad, cardY, S - pad * 2, cardH);
     ctx.fill();
     // teks quote
-    ctx.fillStyle = "#07304d"; ctx.textAlign = "center";
+    ctx.fillStyle = "#0c4a6e"; ctx.textAlign = "center";
     ctx.font = "italic 600 52px Georgia, serif";
-    var words = ("“" + quoteText.textContent + "”").split(/\s+/);
+    var words = ("“" + currentDisplayText() + "”").split(/\s+/);
     var lines = [], line = "";
     words.forEach(function(w){
       var test = line ? line + " " + w : w;
@@ -548,8 +607,8 @@
     if (line) lines.push(line);
     var lh = 72, startY = cardY + cardH / 2 - ((lines.length - 1) * lh) / 2 - 30;
     lines.forEach(function(l, idx){ ctx.fillText(l, S / 2, startY + idx * lh); });
-    ctx.font = "700 40px Arial, sans-serif"; ctx.fillStyle = "#0369a1";
-    ctx.fillText("— " + current.author, S / 2, startY + lines.length * lh + 46);
+    ctx.font = "700 40px Arial, sans-serif"; ctx.fillStyle = "#0284c7";
+    ctx.fillText("- " + current.author, S / 2, startY + lines.length * lh + 46);
     ctx.font = "700 34px Arial, sans-serif"; ctx.fillStyle = "rgba(255,255,255,.95)";
     ctx.fillText("Quotes Laut • oleh Bintang Scholz", S / 2, S - 52);
     var a = document.createElement("a");
