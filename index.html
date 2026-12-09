@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Quotes Laut — Quote Otomatis dari API</title>
+<meta name="description" content="Quote dan nasihat yang ditarik otomatis dari API publik, dibungkus tema biru laut." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e8f6fd; --bg2:#cdeffb; --ink:#07304d; --muted:#3d6b87;
+    --card:rgba(255,255,255,.92); --card-solid:#ffffff; --line:#bfe3f5;
+    --blue:#0284c7; --blue-deep:#075985; --blue-soft:#e0f2fe; --foam:#ffffff;
+    --shadow:0 24px 60px rgba(2,90,140,.18);
+    --wave1:rgba(56,189,248,.35); --wave2:rgba(2,132,199,.45); --wave3:rgba(7,89,133,.75);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#041e33; --bg2:#06304f; --ink:#eaf7ff; --muted:#a8d4ee;
+      --card:rgba(6,48,79,.88); --card-solid:#073453; --line:#14517c;
+      --blue:#38bdf8; --blue-deep:#7dd3fc; --blue-soft:#0a3d63; --foam:#eaf7ff;
+      --shadow:0 24px 60px rgba(0,0,0,.45);
+      --wave1:rgba(56,189,248,.22); --wave2:rgba(2,132,199,.35); --wave3:rgba(3,40,66,.9);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,var(--bg) 100%);
+    min-height:100vh; overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;cursor:pointer;min-height:44px}
+  a{color:var(--blue-deep)}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 18px 190px;position:relative;z-index:2}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2px 18px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
+  .brand .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#38bdf8,#0369a1);display:grid;place-items:center;flex:none;box-shadow:0 8px 20px rgba(2,132,199,.35)}
+  .brand small{display:block;font-weight:600;color:var(--muted);font-size:.72rem}
+  .topbar .spacer{flex:1}
+  .live-badge{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.8rem;font-weight:700;color:var(--blue-deep)}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+
+  /* ---------- hero / main quote ---------- */
+  .hero{display:grid;grid-template-columns:1fr;gap:22px}
+  @media(min-width:900px){.hero{grid-template-columns:340px 1fr;align-items:stretch}}
+  .intro h1{font-size:clamp(2rem,6vw,3.1rem);line-height:1.05;margin:8px 0 12px;letter-spacing:-.02em}
+  .intro h1 .sea{color:var(--blue)}
+  .intro p{color:var(--muted);line-height:1.65;margin:0 0 18px;font-size:.98rem}
+  .source-list{display:grid;gap:10px}
+  .source-chip{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .source-chip b{display:block;font-size:.9rem}
+  .source-chip span{color:var(--muted);font-size:.82rem;line-height:1.45}
+  .source-chip .ico{width:34px;height:34px;flex:none;border-radius:10px;background:var(--blue-soft);display:grid;place-items:center;color:var(--blue-deep)}
+
+  .quote-card{
+    position:relative;background:var(--card);border:1px solid var(--line);border-radius:28px;
+    box-shadow:var(--shadow);padding:34px 30px 26px;overflow:hidden;display:flex;flex-direction:column;
+    backdrop-filter:blur(8px);
+  }
+  .quote-card::before{content:"“";position:absolute;top:-38px;right:14px;font-family:"Lora",serif;font-size:11rem;line-height:1;color:var(--blue);opacity:.12;pointer-events:none}
+  .quote-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .tag{background:var(--blue-soft);color:var(--blue-deep);font-weight:800;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+  .fetched{color:var(--muted);font-size:.8rem;font-weight:600}
+  blockquote{margin:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+  #quoteText{font-family:"Lora",serif;font-style:italic;font-weight:600;font-size:clamp(1.45rem,4.4vw,2.3rem);line-height:1.38;margin:0;letter-spacing:-.01em}
+  #quoteText.loading{opacity:.45}
+  .author{margin-top:20px;display:flex;align-items:center;gap:12px}
+  .author .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#7dd3fc,#0284c7);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.05rem;flex:none}
+  .author b{font-size:1rem}
+  .author small{display:block;color:var(--muted);font-weight:600}
+  .translate-note{margin-top:14px;color:var(--muted);font-size:.82rem;line-height:1.5;display:none}
+  .translate-note.show{display:block}
+
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+  .btn{border:1px solid var(--line);background:var(--card-solid);color:var(--ink);border-radius:14px;padding:11px 18px;font-weight:700;font-size:.92rem;display:inline-flex;align-items:center;gap:8px;transition:transform .15s ease,background .15s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{background:linear-gradient(145deg,#0ea5e9,#0369a1);border-color:transparent;color:#fff;box-shadow:0 12px 26px rgba(2,132,199,.35)}
+  .btn[aria-pressed="true"]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-deep)}
+  .btn:disabled{opacity:.55;cursor:wait;transform:none}
+  .btn svg{flex:none}
+  .spin{animation:rot 1s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+
+  /* ---------- sections below ---------- */
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .sec-head h2{margin:0;font-size:1.45rem;letter-spacing:-.01em}
+  .sec-head p{margin:0;color:var(--muted);font-size:.9rem}
+  .sec-head .spacer{flex:1}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:980px){.grid{grid-template-columns:1fr 1fr 1fr}}
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:12px;transition:transform .15s ease,border-color .15s ease;width:100%}
+  .mini:hover{transform:translateY(-3px);border-color:var(--blue)}
+  .mini q{font-family:"Lora",serif;font-style:italic;font-size:1.02rem;line-height:1.55;quotes:"“" "”"}
+  .mini .who{margin-top:auto;color:var(--blue-deep);font-weight:800;font-size:.85rem}
+  .mini .hint{color:var(--muted);font-size:.75rem;font-weight:600}
+  .skeleton{min-height:150px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(100deg,var(--card) 40%,var(--blue-soft) 50%,var(--card) 60%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  .history{display:flex;flex-wrap:wrap;gap:10px}
+  .hist-chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:700;font-size:.85rem;color:var(--ink);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hist-chip:hover{border-color:var(--blue)}
+  .empty{color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:20px;line-height:1.6}
+  footer{margin-top:48px;color:var(--muted);font-size:.85rem;line-height:1.7;text-align:center}
+
+  /* ---------- ocean scenery ---------- */
+  .bubbles{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .bubble{position:absolute;bottom:-60px;border-radius:50%;border:2px solid rgba(125,211,252,.55);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),rgba(186,230,253,.15) 60%);animation:rise linear infinite}
+  @keyframes rise{to{transform:translateY(-115vh) translateX(24px)}}
+  .waves{position:fixed;left:0;right:0;bottom:0;height:170px;pointer-events:none;z-index:1;overflow:hidden}
+  .wave{position:absolute;bottom:0;left:0;width:200%;height:100%}
+  .wave svg{width:100%;height:100%;display:block}
+  .wave.w1{animation:drift 14s linear infinite;opacity:.9}
+  .wave.w2{animation:drift 9s linear infinite reverse}
+  .wave.w3{animation:drift 6s linear infinite}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .fish{position:fixed;z-index:1;pointer-events:none;color:rgba(2,132,199,.4);animation:swim linear infinite}
+  @keyframes swim{from{transform:translateX(-12vw) translateY(0)}50%{transform:translateX(50vw) translateY(-16px)}to{transform:translateX(112vw) translateY(0)}}
+  @media (prefers-reduced-motion: reduce){
+    .wave,.bubble,.fish,.live-dot,.skeleton{animation:none}
+    html{scroll-behavior:auto}
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px);background:#075985;color:#fff;font-weight:700;font-size:.9rem;
+    padding:13px 20px;border-radius:14px;box-shadow:0 16px 36px rgba(3,60,95,.4);z-index:10;
+    transition:transform .3s ease;max-width:min(92vw,460px);text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+<svg class="fish" style="bottom:120px;left:0;width:54px;animation-duration:46s" viewBox="0 0 64 32" fill="currentColor" aria-hidden="true"><path d="M4 16c8-9 18-13 28-13 9 0 16 5 20 13-4 8-11 13-20 13C22 29 12 25 4 16zm48 0l10-9v18L52 16z"/><circle cx="16" cy="14" r="2.4" fill="#e0f2fe"/></svg>
+<svg class="fish" style="bottom:74px;left:0;width:36px;animation-duration:34s;animation-delay:-14s" viewBox="0 0 64 32" fill="currentColor" aria-hidden="true"><path d="M4 16c8-9 18-13 28-13 9 0 16 5 20 13-4 8-11 13-20 13C22 29 12 25 4 16zm48 0l10-9v18L52 16z"/><circle cx="16" cy="14" r="2.4" fill="#e0f2fe"/></svg>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M2 9c2.5-2.4 5-2.4 7.5 0S14.5 11.4 17 9s3.5-2 5-1"/><path d="M2 15c2.5-2.4 5-2.4 7.5 0S14.5 17.4 17 15s3.5-2 5-1"/></svg>
+      </span>
+      <span>Quotes Laut<small>oleh Bintang Scholz</small></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="live-badge"><span class="live-dot" id="liveDot"></span><span id="liveLabel">Menarik quote dari API…</span></span>
+  </header>
+
+  <div class="hero">
+    <div class="intro">
+      <h1>Quote segar dari <span class="sea">kedalaman laut</span> internet.</h1>
+      <p>Setiap halaman dibuka, quote baru ditarik otomatis dari API publik — bergantian antara quote tokoh dunia dan nasihat singkat. Klik tombolnya, atau nyalakan mode auto biar quote-nya berganti sendiri seperti ombak.</p>
+      <div class="source-list">
+        <div class="source-chip">
+          <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <span><b>DummyJSON Quotes API</b><span>Ratusan quote tokoh terkenal, ditarik acak setiap kali.</span></span>
+        </div>
+        <div class="source-chip">
+          <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/></svg></span>
+          <span><b>Advice Slip API</b><span>Nasihat hidup singkat yang berganti-ganti.</span></span>
+        </div>
+        <div class="source-chip">
+          <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h9M9.5 5v3c0 4-2.5 7.5-5.5 9.5M6 11c1.5 3 4.5 5.5 8 6.5"/><path d="M13 21l4.5-10L22 21M14.8 17h5.4"/></svg></span>
+          <span><b>Terjemahan otomatis</b><span>Tombol “Bahasa Indonesia” menerjemahkan quote lewat MyMemory API.</span></span>
+        </div>
+      </div>
+    </div>
+
+    <article class="quote-card" aria-live="polite">
+      <div class="quote-meta">
+        <span class="tag" id="quoteTag">Quote pembuka</span>
+        <span class="fetched" id="fetchedAt"></span>
+      </div>
+      <blockquote>
+        <p id="quoteText">The sea, once it casts its spell, holds one in its net of wonder forever.</p>
+        <div class="author">
+          <span class="avatar" id="authorAvatar">J</span>
+          <span><b id="authorName">Jacques Cousteau</b><small id="authorSub">Penjelajah laut</small></span>
+        </div>
+        <p class="translate-note" id="translateNote"></p>
+      </blockquote>
+      <div class="controls">
+        <button class="btn primary" id="newBtn" type="button">
+          <svg id="newIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Quote Baru
+        </button>
+        <button class="btn" id="autoBtn" type="button" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 12c2.5-2.4 5-2.4 7.5 0S14.5 14.4 17 12s3.5-2 5-1"/><path d="M2 18c2.5-2.4 5-2.4 7.5 0S14.5 20.4 17 18s3.5-2 5-1"/></svg>
+          <span id="autoLabel">Auto tiap 20 detik</span>
+        </button>
+        <button class="btn" id="translateBtn" type="button" aria-pressed="false">Bahasa Indonesia</button>
+        <button class="btn" id="copyBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Salin
+        </button>
+        <button class="btn" id="downloadBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/></svg>
+          Unduh Gambar
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <section aria-labelledby="arusTitle">
+    <div class="sec-head">
+      <h2 id="arusTitle">Arus quote lainnya</h2>
+      <p>Ditarik sekaligus dari DummyJSON — klik salah satu untuk menampilkannya di kartu utama.</p>
+      <div class="spacer"></div>
+      <button class="btn" id="shuffleBtn" type="button">Acak Lagi</button>
+    </div>
+    <div class="grid" id="quoteGrid">
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="histTitle">
+    <div class="sec-head">
+      <h2 id="histTitle">Yang barusan lewat</h2>
+      <p>Quote yang sudah tampil di sesi ini.</p>
+    </div>
+    <div class="history" id="history">
+      <div class="empty">Belum ada — quote yang kamu lihat akan berkumpul di sini, klik untuk membacanya lagi.</div>
+    </div>
+  </section>
+
+  <footer>
+    Quote ditarik langsung dari browser kamu ke API publik DummyJSON &amp; Advice Slip, jadi isinya selalu berganti tanpa perlu update manual.<br>
+    Quotes Laut oleh Bintang Scholz.
+  </footer>
+</div>
+
+<div class="waves" aria-hidden="true">
+  <div class="wave w1"><svg viewBox="0 0 2880 170" preserveAspectRatio="none"><path fill="var(--wave1)" d="M0,90 C240,40 480,140 720,90 C960,40 1200,140 1440,90 C1680,40 1920,140 2160,90 C2400,40 2640,140 2880,90 L2880,170 L0,170 Z"/></svg></div>
+  <div class="wave w2"><svg viewBox="0 0 2880 170" preserveAspectRatio="none"><path fill="var(--wave2)" d="M0,115 C240,70 480,155 720,115 C960,70 1200,155 1440,115 C1680,70 1920,155 2160,115 C2400,70 2640,155 2880,115 L2880,170 L0,170 Z"/></svg></div>
+  <div class="wave w3"><svg viewBox="0 0 2880 170" preserveAspectRatio="none"><path fill="var(--wave3)" d="M0,140 C240,105 480,165 720,140 C960,105 1200,165 1440,140 C1680,105 1920,165 2160,140 C2400,105 2640,165 2880,140 L2880,170 L0,170 Z"/></svg></div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var quoteText = document.getElementById("quoteText");
+  var authorName = document.getElementById("authorName");
+  var authorSub = document.getElementById("authorSub");
+  var authorAvatar = document.getElementById("authorAvatar");
+  var quoteTag = document.getElementById("quoteTag");
+  var fetchedAt = document.getElementById("fetchedAt");
+  var liveLabel = document.getElementById("liveLabel");
+  var liveDot = document.getElementById("liveDot");
+  var translateNote = document.getElementById("translateNote");
+  var newBtn = document.getElementById("newBtn");
+  var newIcon = document.getElementById("newIcon");
+  var autoBtn = document.getElementById("autoBtn");
+  var autoLabel = document.getElementById("autoLabel");
+  var translateBtn = document.getElementById("translateBtn");
+  var grid = document.getElementById("quoteGrid");
+  var historyEl = document.getElementById("history");
+  var toast = document.getElementById("toast");
+
+  var current = { text: quoteText.textContent, author: "Jacques Cousteau", source: "Quote pembuka", kind: "quote" };
+  var history = [];
+  var turn = 0;               // bergantian sumber: genap DummyJSON, ganjil Advice Slip
+  var busy = false;
+  var autoTimer = null, countdownTimer = null, countdown = 20;
+  var translated = false;
+  var translateCache = {};
+
+  /* gelembung */
+  var bubbles = document.getElementById("bubbles");
+  for (var i = 0; i < 22; i++) {
+    var b = document.createElement("span");
+    var size = 6 + Math.random() * 26;
+    b.className = "bubble";
+    b.style.width = size + "px"; b.style.height = size + "px";
+    b.style.left = (Math.random() * 100) + "vw";
+    b.style.animationDuration = (9 + Math.random() * 14) + "s";
+    b.style.animationDelay = (-Math.random() * 18) + "s";
+    bubbles.appendChild(b);
+  }
+
+  var toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 3200);
+  }
+
+  function nowTime(){
+    return new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  function render(q){
+    current = q;
+    translated = false;
+    translateBtn.setAttribute("aria-pressed", "false");
+    translateBtn.textContent = "Bahasa Indonesia";
+    translateNote.className = "translate-note";
+    translateNote.textContent = "";
+    quoteText.textContent = q.text;
+    quoteText.classList.remove("loading");
+    authorName.textContent = q.author;
+    authorSub.textContent = q.kind === "advice" ? "Nasihat dari Advice Slip" : "via " + q.source;
+    authorAvatar.textContent = (q.author || "?").trim().charAt(0).toUpperCase();
+    quoteTag.textContent = q.kind === "advice" ? "Nasihat" : "Quote";
+    fetchedAt.textContent = "Ditarik dari " + q.source + " • " + nowTime();
+    liveLabel.textContent = "Terhubung ke API • " + q.source;
+    liveDot.style.background = "#22c55e";
+    pushHistory(q);
+  }
+
+  function pushHistory(q){
+    var exists = history.some(function(h){ return h.text === q.text; });
+    if (!exists) {
+      history.unshift(q);
+      if (history.length > 10) history.pop();
+    }
+    historyEl.innerHTML = "";
+    if (!history.length) {
+      historyEl.innerHTML = '<div class="empty">Belum ada — quote yang kamu lihat akan berkumpul di sini.</div>';
+      return;
+    }
+    history.forEach(function(h){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hist-chip";
+      btn.textContent = "“" + h.text + "” — " + h.author;
+      btn.title = h.text;
+      btn.addEventListener("click", function(){ render(h); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      historyEl.appendChild(btn);
+    });
+  }
+
+  function fetchJSON(url){
+    return fetch(url, { headers: { "Accept": "application/json" } }).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function fromDummyJSON(){
+    return fetchJSON("https://dummyjson.com/quotes/random").then(function(d){
+      return { text: d.quote, author: d.author, source: "DummyJSON", kind: "quote" };
+    });
+  }
+  function fromAdviceSlip(){
+    // parameter acak agar tidak kena cache 2 detik Advice Slip
+    return fetchJSON("https://api.adviceslip.com/advice?t=" + Date.now()).then(function(d){
+      return { text: d.slip.advice, author: "Advice Slip", source: "Advice Slip", kind: "advice" };
+    });
+  }
+
+  function loadQuote(){
+    if (busy) return Promise.resolve();
+    busy = true;
+    newBtn.disabled = true;
+    newIcon.classList.add("spin");
+    quoteText.classList.add("loading");
+    liveLabel.textContent = "Menarik quote dari API…";
+    var primary = (turn % 2 === 0) ? fromDummyJSON : fromAdviceSlip;
+    var backup  = (turn % 2 === 0) ? fromAdviceSlip : fromDummyJSON;
+    turn++;
+    return primary().catch(backup).then(function(q){
+      render(q);
+    }).catch(function(){
+      quoteText.classList.remove("loading");
+      liveLabel.textContent = "API belum bisa dihubungi";
+      liveDot.style.background = "#ef4444";
+      showToast("Gagal menarik quote — cek koneksi internet, lalu coba lagi.");
+    }).then(function(){
+      busy = false;
+      newBtn.disabled = false;
+      newIcon.classList.remove("spin");
+    });
+  }
+
+  function loadGrid(){
+    grid.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    var skip = Math.floor(Math.random() * 120);
+    fetchJSON("https://dummyjson.com/quotes?limit=30&skip=" + skip).then(function(d){
+      var list = (d.quotes || []).slice();
+      for (var i = list.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = list[i]; list[i] = list[j]; list[j] = t;
+      }
+      var picked = list.slice(0, 6);
+      grid.innerHTML = "";
+      if (!picked.length) throw new Error("kosong");
+      picked.forEach(function(item){
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini";
+        var q = document.createElement("q");
+        q.textContent = item.quote;
+        var who = document.createElement("span");
+        who.className = "who";
+        who.textContent = "— " + item.author;
+        var hint = document.createElement("span");
+        hint.className = "hint";
+        hint.textContent = "Klik untuk tampilkan di kartu utama";
+        btn.appendChild(q); btn.appendChild(who); btn.appendChild(hint);
+        btn.addEventListener("click", function(){
+          render({ text: item.quote, author: item.author, source: "DummyJSON", kind: "quote" });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        grid.appendChild(btn);
+      });
+    }).catch(function(){
+      grid.innerHTML = '<div class="empty">Daftar quote belum bisa ditarik dari DummyJSON. <button class="btn" type="button" id="gridRetry" style="margin-left:8px">Coba Lagi</button></div>';
+      var retry = document.getElementById("gridRetry");
+      if (retry) retry.addEventListener("click", loadGrid);
+    });
+  }
+
+  /* mode auto */
+  function stopAuto(){
+    clearInterval(autoTimer); clearInterval(countdownTimer);
+    autoTimer = countdownTimer = null;
+    autoBtn.setAttribute("aria-pressed", "false");
+    autoLabel.textContent = "Auto tiap 20 detik";
+  }
+  function startAuto(){
+    countdown = 20;
+    autoBtn.setAttribute("aria-pressed", "true");
+    autoLabel.textContent = "Auto aktif • ganti dalam " + countdown + " dtk";
+    countdownTimer = setInterval(function(){
+      countdown--;
+      if (countdown <= 0) countdown = 20;
+      autoLabel.textContent = "Auto aktif • ganti dalam " + countdown + " dtk";
+    }, 1000);
+    autoTimer = setInterval(loadQuote, 20000);
+  }
+  autoBtn.addEventListener("click", function(){
+    if (autoTimer) { stopAuto(); showToast("Mode auto dimatikan."); }
+    else { startAuto(); showToast("Mode auto aktif — quote berganti tiap 20 detik."); }
+  });
+
+  newBtn.addEventListener("click", loadQuote);
+  document.getElementById("shuffleBtn").addEventListener("click", loadGrid);
+
+  /* terjemahan */
+  translateBtn.addEventListener("click", function(){
+    if (translated) {
+      quoteText.textContent = current.text;
+      translated = false;
+      translateBtn.setAttribute("aria-pressed", "false");
+      translateBtn.textContent = "Bahasa Indonesia";
+      translateNote.className = "translate-note";
+      return;
+    }
+    var original = current.text;
+    function apply(idText){
+      quoteText.textContent = idText;
+      translated = true;
+      translateBtn.setAttribute("aria-pressed", "true");
+      translateBtn.textContent = "Lihat Bahasa Inggris";
+      translateNote.textContent = "Terjemahan otomatis via MyMemory API. Teks asli: “" + original + "”";
+      translateNote.className = "translate-note show";
+    }
+    if (translateCache[original]) { apply(translateCache[original]); return; }
+    translateBtn.disabled = true;
+    translateBtn.textContent = "Menerjemahkan…";
+    fetchJSON("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(original) + "&langpair=en|id")
+      .then(function(d){
+        var t = d && d.responseData && d.responseData.translatedText;
+        if (!t || /MYMEMORY WARNING|INVALID|QUERY LENGTH LIMIT/i.test(t)) throw new Error("kuota");
+        translateCache[original] = t;
+        apply(t);
+      })
+      .catch(function(){ showToast("Terjemahan gagal ditarik — coba lagi sebentar lagi."); })
+      .then(function(){
+        translateBtn.disabled = false;
+        if (!translated) translateBtn.textContent = "Bahasa Indonesia";
+      });
+  });
+
+  /* salin */
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var text = "“" + quoteText.textContent + "” — " + current.author;
+    function done(){ showToast("Quote tersalin. Tempel di mana saja."); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch (e) { showToast("Browser menolak menyalin otomatis."); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  });
+
+  /* unduh gambar quote (canvas) */
+  document.getElementById("downloadBtn").addEventListener("click", function(){
+    var S = 1080, canvas = document.createElement("canvas");
+    canvas.width = S; canvas.height = S;
+    var ctx = canvas.getContext("2d");
+    var grad = ctx.createLinearGradient(0, 0, 0, S);
+    grad.addColorStop(0, "#e0f2fe"); grad.addColorStop(.55, "#7dd3fc"); grad.addColorStop(1, "#0369a1");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, S, S);
+    // gelembung
+    ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 3;
+    for (var i = 0; i < 26; i++) {
+      var r = 8 + Math.random() * 34;
+      ctx.beginPath();
+      ctx.arc(Math.random() * S, Math.random() * S, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // ombak bawah
+    function wave(y, amp, color){
+      ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, S);
+      for (var x = 0; x <= S; x += 10) ctx.lineTo(x, y + Math.sin(x / 130) * amp);
+      ctx.lineTo(S, S); ctx.closePath(); ctx.fill();
+    }
+    wave(S - 190, 34, "rgba(2,132,199,.45)");
+    wave(S - 130, 28, "rgba(7,89,133,.75)");
+    // kartu putih
+    var pad = 90, cardY = 190, cardH = 560;
+    ctx.fillStyle = "rgba(255,255,255,.95)";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(pad, cardY, S - pad * 2, cardH, 44);
+    else ctx.rect(pad, cardY, S - pad * 2, cardH);
+    ctx.fill();
+    // teks quote
+    ctx.fillStyle = "#07304d"; ctx.textAlign = "center";
+    ctx.font = "italic 600 52px Georgia, serif";
+    var words = ("“" + quoteText.textContent + "”").split(/\s+/);
+    var lines = [], line = "";
+    words.forEach(function(w){
+      var test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > S - pad * 2 - 110 && line) { lines.push(line); line = w; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    var lh = 72, startY = cardY + cardH / 2 - ((lines.length - 1) * lh) / 2 - 30;
+    lines.forEach(function(l, idx){ ctx.fillText(l, S / 2, startY + idx * lh); });
+    ctx.font = "700 40px Arial, sans-serif"; ctx.fillStyle = "#0369a1";
+    ctx.fillText("— " + current.author, S / 2, startY + lines.length * lh + 46);
+    ctx.font = "700 34px Arial, sans-serif"; ctx.fillStyle = "rgba(255,255,255,.95)";
+    ctx.fillText("Quotes Laut • oleh Bintang Scholz", S / 2, S - 52);
+    var a = document.createElement("a");
+    a.download = "quotes-laut.png";
+    a.href = canvas.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    showToast("Gambar quote diunduh.");
+  });
+
+  /* muat awal: quote + grid otomatis dari API */
+  loadQuote();
+  loadGrid();
+})();
+</script>
+</body>
+</html>
