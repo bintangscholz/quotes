@@ -342,8 +342,8 @@
       translateBtn.disabled = false;
       translateBtn.setAttribute("aria-pressed", "true");
       translateBtn.textContent = "Lihat Bahasa Inggris";
-      translateNote.textContent = "Diterjemahkan otomatis ke Bahasa Indonesia via MyMemory API.";
-      translateNote.className = "translate-note show";
+      translateNote.textContent = "";
+      translateNote.className = "translate-note";
     }).catch(function(){
       if (seq !== renderSeq || current !== q) return;
       quoteText.textContent = q.text;
@@ -376,8 +376,8 @@
       translateBtn.disabled = false;
       translateBtn.setAttribute("aria-pressed", "true");
       translateBtn.textContent = "Lihat Bahasa Inggris";
-      translateNote.textContent = "Diterjemahkan otomatis ke Bahasa Indonesia via MyMemory API.";
-      translateNote.className = "translate-note show";
+      translateNote.textContent = "";
+      translateNote.className = "translate-note";
       pushHistory(q);
     } else {
       translated = false;
